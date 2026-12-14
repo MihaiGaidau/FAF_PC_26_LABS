@@ -6,133 +6,147 @@
 
 int main(void)
 {
-    srand(time(NULL));
-    const int screenWidth = 800;
-    const int screenHeight = 800;
+	srand(time(NULL));
+	const int screenWidth = 800;
+	const int screenHeight = 800;
 
-    InitWindow(screenWidth, screenHeight, "Snake Game by degvidh");
-    SetTargetFPS(90);               // Set our game to run at 60 frames-per-second
+	InitWindow(screenWidth, screenHeight, "Snake Game by degvidh");
+	SetTargetFPS(90);               // Set our game to run at 60 frames-per-second
 
-    // game parameters
+	// game parameters
 
-    int direction = 0; 
-    float timer = 0;
-    float moveInterval = 0.4f;
-    int step = 40;
+	int direction = 0; 
+	float timer = 0;
+	float moveInterval = 0.2f;
+	int step = 40;
 
-    // snake
+	// snake
 
-    Rectangle snake[400];
+	Rectangle snake[400];
 
-    snake[0] = (Rectangle){400, 400, 40, 40};
+	snake[0] = (Rectangle){400, 400, 40, 40};
 
-    int length = 1;
+	int length = 1;
 
-    // food
+	// food
 
-    Rectangle food = {
-        GetRandomValue(0, 19) * 40,
-        GetRandomValue(0, 19) * 40,
-        40, 40
-    };
+	Rectangle food = {
+		GetRandomValue(0, 19) * 40,
+		GetRandomValue(0, 19) * 40,
+		40, 40
+	};
 
-    // colors
+	// colors
 
-    Color snakeColor = {129, 178, 154, 255};
-    Color bgColor    = {232, 239, 223, 255};
-    Color foodColor  = {242, 156, 156, 255};
+	Color snakeColor = {129, 178, 154, 255};
+	Color bgColor    = {232, 239, 223, 255};
+	Color foodColor  = {242, 156, 156, 255};
 
-    while (!WindowShouldClose())    // Detect window close button or ESC key
-    {
-        BeginDrawing();
+	while (!WindowShouldClose())    // Detect window close button or ESC key
+	{
+		BeginDrawing();
 
-            // changing bg color like in opengl tbr
-            ClearBackground(bgColor);
-            // the score text 
-            DrawText(TextFormat("Score: %d", length), 10, 10, 40, foodColor);
+			// changing bg color like in opengl tbr
+			ClearBackground(bgColor);
+			// the score text 
+			DrawText(TextFormat("Score: %d", length), 10, 10, 40, foodColor);
 
-            // direction you are allowed to go
+			// direction you are allowed to go
 
-            if (IsKeyPressed(KEY_D) && direction != 1)
-                direction = 0;
+			// TODO: okei so theres a bug that when you go up you can go down 
+			// if you go left or right and then down :D please fix 
 
-            if (IsKeyPressed(KEY_A) && direction != 0)
-                direction = 1;
+			if (IsKeyPressed(KEY_D) && direction != 1)
+				direction = 0;
 
-            if (IsKeyPressed(KEY_W) && direction != 3)
-                direction = 2;
+			if (IsKeyPressed(KEY_A) && direction != 0)
+				direction = 1;
 
-            if (IsKeyPressed(KEY_S) && direction != 2)
-                direction = 3;
+			if (IsKeyPressed(KEY_W) && direction != 3)
+				direction = 2;
 
-            // the moving logic
+			if (IsKeyPressed(KEY_S) && direction != 2)
+				direction = 3;
 
-            timer += GetFrameTime();
+			// the moving logic
 
-            if (timer >= moveInterval)
-            {
-                timer -= moveInterval;
+			timer += GetFrameTime();
 
-                // Remember the tail's previous position
-                Rectangle oldTail = snake[length - 1];
+			if (timer >= moveInterval)
+			{
+				timer -= moveInterval;
 
-                // Move every body segment forward
-                for (int i = length - 1; i > 0; i--)
-                {
-                    snake[i] = snake[i - 1];
-                }
+				// Remember the tail's previous position
+				Rectangle oldTail = snake[length - 1];
 
-                // Move the head
-                if (direction == 0)
-                    snake[0].x += step;
+				// Move every body segment forward
+				for (int i = length - 1; i > 0; i--)
+				{
+					snake[i] = snake[i - 1];
+				}
 
-                if (direction == 1)
-                    snake[0].x -= step;
+				// Move the head
+				if (direction == 0)
+					snake[0].x += step;
 
-                if (direction == 2)
-                    snake[0].y -= step;
+				if (direction == 1)
+					snake[0].x -= step;
 
-                if (direction == 3)
-                    snake[0].y += step;
+				if (direction == 2)
+					snake[0].y -= step;
 
-                // Check if the head ate food
-                if (CheckCollisionRecs(snake[0], food))
-                {
-                    // Add a new segment at the old tail
-                    if (length < 400)
-                    {
-                        snake[length] = oldTail;
-                        length++;
-                    }
+				if (direction == 3)
+					snake[0].y += step;
 
-                    // Generate new food
-                    food.x = GetRandomValue(0, 19) * step;
-                    food.y = GetRandomValue(0, 19) * step;
-                }
-            }
+				// Check if the head ate food
+				if (CheckCollisionRecs(snake[0], food))
+				{
+					// Add a new segment at the old tail
+					if (length < 400)
+					{
+						snake[length] = oldTail;
+						length++;
+					}
 
-            if (snake[0].x < 0 || snake[0].y < 0 || snake[0].x + 45 > screenWidth || snake[0].y + 45 > screenHeight) {
-                printf("Game Over :(");
-                return 0;
-            }
+					// Generate new food
+					food.x = GetRandomValue(0, 19) * step;
+					food.y = GetRandomValue(0, 19) * step;
+				}
+			}
 
-            if (CheckCollisionRecs(snake[0], food))
-            {
-                length++;
-                food.x = GetRandomValue(0, screenWidth / step - 1) * step;
-                food.y = GetRandomValue(0, screenHeight / step - 1) * step;
-            }
+			if (snake[0].x < 0 || snake[0].y < 0 || snake[0].x + 45 > screenWidth || snake[0].y + 45 > screenHeight) {
+				//TODO: make this maybe into ui
 
-            for (int i = 0; i < length; i++){
-                DrawRectangleRounded(snake[i], 0.3f, 8, snakeColor);
-            }
+				printf("GG's you died man :<");
+				printf("Score: %d", length);
+				return 0;
+			}
 
-            DrawRectangleRounded(food, 0.99f, 8, foodColor);
+			if (CheckCollisionRecs(snake[0], food))
+			{
 
-        EndDrawing();
-    }
+				// nom nom nom nom
 
-    CloseWindow();        // Close window and OpenGL context
+				length++;
+				food.x = GetRandomValue(0, screenWidth / step - 1) * step;
+				food.y = GetRandomValue(0, screenHeight / step - 1) * step;
+			}
 
-    return 0;
+			for (int i = 0; i < length; i++){
+
+				// round and smooth :3
+
+				DrawRectangleRounded(snake[i], 0.3f, 8, snakeColor);
+			}
+
+
+			// food spawn :D
+			DrawRectangleRounded(food, 0.99f, 8, foodColor);
+
+		EndDrawing();
+	}
+
+	CloseWindow();        // Close window and OpenGL context
+
+	return 0;
 }
