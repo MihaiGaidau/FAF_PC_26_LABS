@@ -17,6 +17,6 @@ add_executable(untitled55
 
 target_include_directories(untitled55 PRIVATE "${CMAKE_SOURCE_DIR}/raylib/include")
 target_link_directories(untitled55 PRIVATE "${CMAKE_SOURCE_DIR}/raylib/lib")
-
+file(COPY "${CMAKE_SOURCE_DIR}/assets" DESTINATION "${CMAKE_BINARY_DIR}")
 
 target_link_libraries(untitled55 PRIVATE raylib opengl32 gdi32 winmm)
